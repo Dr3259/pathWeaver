@@ -1,8 +1,13 @@
 export type ModuleStatus = 'locked' | 'unlocked' | 'completed';
 
-export type Module = {
+export type KnowledgePoint = {
   title: string;
   content: string;
+};
+
+export type Module = {
+  title: string;
+  knowledgePoints: KnowledgePoint[];
   assessment: {
     type: 'quiz' | 'exercise' | 'problem-solving';
     question: string;
@@ -17,3 +22,4 @@ export type Stage = {
 }
 
 export type CurriculumWithStages = Stage[];
+```

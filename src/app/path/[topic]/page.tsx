@@ -14,26 +14,11 @@ async function PathGenerator({ topic }: { topic: string }) {
   const decodedTopic = decodeURIComponent(topic);
   const { stages } = await generateCurriculumPath({ topic: decodedTopic });
 
-  const curriculum = stages.flatMap((stage) =>
-    stage.modules.map((module) => ({
-      title: module.title,
-      content: module.description,
-      assessment: {
-        type: 'problem-solving' as const,
-        question: `解释 ${module.title.substring(module.title.indexOf(' ') + 1)} 的核心原则，并提供一个其在现实世界中的应用实例。`,
-      },
-    }))
-  );
-
   const curriculumWithStages = stages.map(stage => ({
     ...stage,
     modules: stage.modules.map((module) => ({
       title: module.title,
-      content: module.description,
-      assessment: {
-        type: 'problem-solving' as const,
-        question: `解释 ${module.title.substring(module.title.indexOf(' ')+1)} 的核心原则，并提供一个其在现实世界中的应用实例。`,
-      },
+      knowledgePoints: module.knowledgePoints,
     }))
   }));
 
@@ -53,7 +38,7 @@ export default function PathPage({ params }: PathPageProps) {
             您通往 <span className="text-primary">{decodedTopic}</span> 的精通之路
           </h1>
           <p className="mt-2 text-lg text-muted-foreground">
-            完成每个模块并通过评估以解锁下一个模块。
+            点击下方的知识点来学习。
           </p>
         </div>
         <Suspense

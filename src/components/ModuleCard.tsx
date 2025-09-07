@@ -3,6 +3,7 @@ import type { Module, ModuleStatus } from '@/types';
 import { cn } from '@/lib/utils';
 import { Badge } from './ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from './ui/accordion';
 
 type ModuleCardProps = {
   module: Module;
@@ -78,13 +79,17 @@ export function ModuleCard({ module, status }: ModuleCardProps) {
       </CardHeader>
       {!isDisabled && (
         <CardContent className="p-6 pt-0">
-          <div className="prose prose-sm dark:prose-invert max-w-none text-foreground/80">
-            <ul>
-                {module.content.split('*').filter(item => item.trim()).map((item, index) => (
-                    <li key={index} className="mb-2">{item.trim()}</li>
-                ))}
-            </ul>
-          </div>
+          <Accordion type="multiple" className="w-full">
+            {module.knowledgePoints.map((point, index) => (
+              <AccordionItem value={`item-${index}`} key={index}>
+                <AccordionTrigger>{point.title}</AccordionTrigger>
+                <AccordionContent>
+                  <div className="prose prose-sm dark:prose-invert max-w-none text-foreground/80"
+                       dangerouslySetInnerHTML={{ __html: point.content }} />
+                </AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
         </CardContent>
       )}
     </Card>
