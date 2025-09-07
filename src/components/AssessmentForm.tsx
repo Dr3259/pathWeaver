@@ -32,7 +32,7 @@ function SubmitButton() {
       ) : (
         <Sparkles className="mr-2 h-4 w-4" />
       )}
-      Submit for Review
+      提交以供审核
     </Button>
   );
 }
@@ -46,21 +46,21 @@ export function AssessmentForm({ module, moduleIndex, onAssessmentPassed }: Asse
     if (state.success === true) {
       if (state.isReady) {
         toast({
-          title: 'Assessment Passed!',
+          title: '评估通过！',
           description: state.reasoning,
         });
         onAssessmentPassed(moduleIndex);
         formRef.current?.reset();
       } else {
         toast({
-          title: 'Almost there!',
-          description: state.reasoning || 'Please review the module content and try again.',
+          title: '就差一点了！',
+          description: state.reasoning || '请复习模块内容后重试。',
           variant: 'destructive',
         });
       }
     } else if (state.success === false && state.message) {
       toast({
-        title: 'Error',
+        title: '错误',
         description: state.message,
         variant: 'destructive',
       });
@@ -72,14 +72,14 @@ export function AssessmentForm({ module, moduleIndex, onAssessmentPassed }: Asse
       <CardHeader>
         <CardTitle className="font-headline flex items-center gap-2">
           <Sparkles className="h-5 w-5 text-accent" />
-          Checkpoint Assessment
+          检查点评估
         </CardTitle>
         <CardDescription>{module.assessment.question}</CardDescription>
       </CardHeader>
       <CardContent>
         <form ref={formRef} action={formAction} className="space-y-4">
           <input type="hidden" name="moduleContent" value={module.content} />
-          <Textarea name="userResponse" placeholder="Your answer..." rows={5} required className="bg-card" />
+          <Textarea name="userResponse" placeholder="你的答案..." rows={5} required className="bg-card" />
           <SubmitButton />
         </form>
       </CardContent>

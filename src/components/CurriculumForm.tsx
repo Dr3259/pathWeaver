@@ -21,14 +21,14 @@ export function CurriculumForm() {
     <form onSubmit={handleSubmit} className="flex space-x-2">
       <Input
         type="text"
-        placeholder="e.g., Quantum Computing"
+        placeholder="例如：量子计算"
         value={topic}
         onChange={(e) => setTopic(e.target.value)}
         className="max-w-lg flex-1"
         required
       />
       <Button type="submit">
-        <span>Weave Path</span>
+        <span>编织路径</span>
         <ArrowRight className="ml-2 h-4 w-4" />
       </Button>
     </form>

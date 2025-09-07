@@ -34,18 +34,18 @@ const assessModuleComprehensionPrompt = ai.definePrompt({
   name: 'assessModuleComprehensionPrompt',
   input: {schema: AssessModuleComprehensionInputSchema},
   output: {schema: AssessModuleComprehensionOutputSchema},
-  prompt: `You are an expert educator assessing a student's comprehension of a learning module.
+  prompt: `你是一位专业的教育家，正在评估学生对一个学习模块的理解程度。
 
-  Based on the module content, the user's response to the assessment, and the assessment type, determine if the user is ready to unlock the next module.
+  根据模块内容、用户对评估的回答以及评估类型，判断用户是否准备好解锁下一个模块。请用中文回答。
 
-  Module Content: {{{moduleContent}}}
-  User Response: {{{userResponse}}}
-  Assessment Type: {{{assessmentType}}}
+  模块内容: {{{moduleContent}}}
+  用户回答: {{{userResponse}}}
+  评估类型: {{{assessmentType}}}
 
-  Reasoning:
-  Let\'s think step by step. First, analyze the module content to understand the key concepts. Then, analyze the user's response to see if they have grasped those concepts and can accurately answer the assessment question. After generating chain of thought, determine if the user is ready to proceed to the next module.
+  推理:
+  让我们一步一步来思考。首先，分析模块内容以理解关键概念。然后，分析用户的回答，看他们是否掌握了这些概念，并能准确地回答评估问题。在生成思考链之后，判断用户是否准备好进入下一个模块。
 
-  Set isReadyToUnlockNextModule to true if the user has demonstrated sufficient understanding, otherwise set it to false. Explain the reasoning behind your determination in the reasoning field.
+  如果用户表现出足够的理解，则将 isReadyToUnlockNextModule 设置为 true，否则设置为 false。在 "reasoning" 字段中解释你的判断理由。
 `,
 });
 

@@ -7,14 +7,14 @@ export function Header() {
       <div className="container flex h-14 items-center">
         <Link href="/" className="mr-6 flex items-center space-x-2">
           <BrainCircuit className="h-6 w-6 text-primary" />
-          <span className="font-headline text-lg font-bold">Path Weaver</span>
+          <span className="font-headline text-lg font-bold">路径编织者</span>
         </Link>
         <nav className="flex flex-1 items-center justify-end space-x-4">
           <Link
             href="/path/Quantum%20Computing"
             className="text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
           >
-            Example Path
+            示例路径
           </Link>
         </nav>
       </div>

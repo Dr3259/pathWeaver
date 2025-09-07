@@ -35,14 +35,14 @@ export function LearningPathClient({ initialCurriculum, topic }: LearningPathCli
       <Card className="animate-in fade-in-50 zoom-in-95 p-8 text-center md:p-16">
         <CardContent className="flex flex-col items-center">
           <PartyPopper className="mb-6 h-24 w-24 text-accent" />
-          <h2 className="font-headline text-3xl font-bold text-primary">Congratulations!</h2>
+          <h2 className="font-headline text-3xl font-bold text-primary">恭喜！</h2>
           <p className="mt-2 max-w-md text-lg text-muted-foreground">
-            You have successfully completed the learning path for{' '}
-            <span className="font-semibold text-foreground">{topic}</span>.
+            您已成功完成{' '}
+            <span className="font-semibold text-foreground">{topic}</span> 的学习路径。
           </p>
           <Button className="mt-8" onClick={() => (window.location.href = '/')}>
             <Sparkles className="mr-2 h-4 w-4" />
-            Weave a New Path
+            编织一条新路径
           </Button>
         </CardContent>
       </Card>

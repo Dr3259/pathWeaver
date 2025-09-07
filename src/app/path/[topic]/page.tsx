@@ -16,10 +16,10 @@ async function PathGenerator({ topic }: { topic: string }) {
 
   const curriculum = modules.map((moduleTitle) => ({
     title: moduleTitle,
-    content: `This module covers the fundamentals of ${moduleTitle}. You will learn about key concepts, historical context, and practical applications. The content includes reading materials, video lectures, and interactive examples to ensure a comprehensive understanding. At the end of the module, you will be assessed on your comprehension before proceeding to the next level.`,
+    content: `本模块涵盖了 ${moduleTitle} 的基础知识。您将学习到关键概念、历史背景和实际应用。内容包括阅读材料、视频讲座和互动示例，以确保全面理解。在模块结束时，您将接受理解能力评估，然后才能进入下一个级别。`,
     assessment: {
       type: 'problem-solving' as const,
-      question: `Explain the core principles of ${moduleTitle} and provide one real-world example of its application.`,
+      question: `解释 ${moduleTitle} 的核心原则，并提供一个其在现实世界中的应用实例。`,
     },
   }));
 
@@ -35,18 +35,18 @@ export default function PathPage({ params }: PathPageProps) {
       <main className="flex-1 container py-8 md:py-12">
         <div className="mb-8">
           <h1 className="font-headline text-4xl font-bold tracking-tight">
-            Your Path to Master <span className="text-primary">{decodedTopic}</span>
+            您通往 <span className="text-primary">{decodedTopic}</span> 的精通之路
           </h1>
           <p className="mt-2 text-lg text-muted-foreground">
-            Complete each module and pass the assessment to unlock the next one.
+            完成每个模块并通过评估以解锁下一个模块。
           </p>
         </div>
         <Suspense
           fallback={
             <div className="flex flex-col items-center justify-center py-20 text-center">
               <LoaderCircle className="mb-4 h-12 w-12 animate-spin text-primary" />
-              <p className="text-lg font-semibold">Weaving your learning path...</p>
-              <p className="text-muted-foreground">Our AI is crafting the perfect curriculum for you.</p>
+              <p className="text-lg font-semibold">正在为您编织学习路径...</p>
+              <p className="text-muted-foreground">我们的人工智能正在为您打造完美的课程。</p>
             </div>
           }
         >

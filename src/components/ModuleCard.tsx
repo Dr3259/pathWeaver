@@ -15,15 +15,15 @@ type ModuleCardProps = {
 const statusConfig = {
   locked: {
     icon: Lock,
-    label: 'Locked',
+    label: '已锁定',
   },
   unlocked: {
     icon: BookOpen,
-    label: 'Current',
+    label: '当前',
   },
   completed: {
     icon: CheckCircle,
-    label: 'Completed',
+    label: '已完成',
   },
 } as const;
 
@@ -64,7 +64,7 @@ export function ModuleCard({ module, status, moduleIndex, onAssessmentPassed }: 
             </div>
             <div className="text-left">
               <h3 className={cn('font-semibold', isDisabled && 'text-muted-foreground')}>{module.title}</h3>
-              <p className="text-sm text-muted-foreground">Module {moduleIndex + 1}</p>
+              <p className="text-sm text-muted-foreground">模块 {moduleIndex + 1}</p>
             </div>
           </div>
           <div className="flex items-center gap-4">
