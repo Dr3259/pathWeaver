@@ -1,6 +1,6 @@
 'use client';
 
-import { useFormState, useFormStatus } from 'react-dom';
+import { useActionState, useFormStatus } from 'react';
 import { useEffect, useRef } from 'react';
 import { handleAssessment } from '@/app/actions';
 import { Textarea } from './ui/textarea';
@@ -38,7 +38,7 @@ function SubmitButton() {
 }
 
 export function AssessmentForm({ module, moduleIndex, onAssessmentPassed }: AssessmentFormProps) {
-  const [state, formAction] = useFormState(handleAssessment, initialState);
+  const [state, formAction] = useActionState(handleAssessment, initialState);
   const { toast } = useToast();
   const formRef = useRef<HTMLFormElement>(null);
 
