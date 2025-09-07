@@ -3,7 +3,7 @@ import { LearningPathClient } from '@/components/LearningPathClient';
 import { Header } from '@/components/Header';
 import { Suspense } from 'react';
 import { LoaderCircle } from 'lucide-react';
-import { readStreamableValue } from 'ai/rsc';
+import type { GenerateCurriculumPathOutput } from '@/types';
 
 type PathPageProps = {
   params: {
@@ -13,11 +13,17 @@ type PathPageProps = {
 
 async function PathGenerator({ topic }: { topic: string }) {
   const decodedTopic = decodeURIComponent(topic);
-  const stream = await generateCurriculumPath({ topic: decodedTopic });
+  let curriculum: GenerateCurriculumPathOutput | null = null;
+  let error: Error | null = null;
+
+  try {
+    curriculum = await generateCurriculumPath({ topic: decodedTopic });
+  } catch (e: any) {
+    console.error('Failed to generate curriculum:', e);
+    error = e;
+  }
   
-  // The stream is now passed directly to the client component.
-  // The client will use readStreamableValue to process it.
-  return <LearningPathClient curriculumStream={stream} topic={decodedTopic} />;
+  return <LearningPathClient curriculum={curriculum} topic={decodedTopic} error={error} />;
 }
 
 export default function PathPage({ params }: PathPageProps) {

@@ -43,15 +43,15 @@ export type GenerateCurriculumPathOutput = z.infer<typeof GenerateCurriculumPath
 
 export async function generateCurriculumPath(
   input: GenerateCurriculumPathInput
-) {
-  const {stream} = await generateCurriculumPathFlow(input);
-  return stream;
+): Promise<GenerateCurriculumPathOutput> {
+  const result = await generateCurriculumPathFlow(input);
+  return result;
 }
 
 const prompt = ai.definePrompt({
   name: 'generateCurriculumPathPrompt',
   input: {schema: GenerateCurriculumPathInputSchema},
-  output: {schema: GenerateCurriculumPathOutputSchema, stream: true},
+  output: {schema: GenerateCurriculumPathOutputSchema},
   prompt: `你是一位顶级的课程设计师和特定主题的专家。你的任务是为给定的主题创建一个极其详细、引人入生且循序渐进的学习路径。
 
 为以下主题生成一个课程路径：{{{topic}}}
@@ -81,9 +81,10 @@ const generateCurriculumPathFlow = ai.defineFlow(
   {
     name: 'generateCurriculumPathFlow',
     inputSchema: GenerateCurriculumPathInputSchema,
-    outputSchema: z.any(), // Output is a stream
+    outputSchema: GenerateCurriculumPathOutputSchema,
   },
   async (input) => {
-    return prompt(input);
+    const {output} = await prompt(input);
+    return output!;
   },
 );

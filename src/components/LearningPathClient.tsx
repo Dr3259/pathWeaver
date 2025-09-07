@@ -1,51 +1,19 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { readStreamableValue } from 'ai/rsc';
+import { useState } from 'react';
 import { ModuleCard } from './ModuleCard';
 import type { GenerateCurriculumPathOutput, ModuleStatus } from '@/types';
 import { Button } from './ui/button';
-import { Sparkles, PartyPopper, LoaderCircle } from 'lucide-react';
+import { Sparkles, PartyPopper } from 'lucide-react';
 import { Card, CardContent } from './ui/card';
 
 type LearningPathClientProps = {
-  curriculumStream: any;
+  curriculum: GenerateCurriculumPathOutput | null;
   topic: string;
+  error: Error | null;
 };
 
-export function LearningPathClient({ curriculumStream, topic }: LearningPathClientProps) {
-  const [curriculum, setCurriculum] = useState<GenerateCurriculumPathOutput | null>(null);
-  const [error, setError] = useState<Error | null>(null);
-  const [pending, setPending] = useState(true);
-
-  useEffect(() => {
-    const processStream = async () => {
-      try {
-        let lastValue: GenerateCurriculumPathOutput | undefined = undefined;
-        for await (const delta of readStreamableValue(curriculumStream)) {
-          if(delta?.output) {
-            lastValue = delta.output;
-            setCurriculum(lastValue as GenerateCurriculumPathOutput | null);
-          }
-        }
-      } catch (e: any) {
-        setError(e);
-      } finally {
-        setPending(false);
-      }
-    };
-    processStream();
-  }, [curriculumStream]);
-
-  if (pending && !curriculum) {
-    return (
-      <div className="flex flex-col items-center justify-center py-20 text-center">
-        <LoaderCircle className="mb-4 h-12 w-12 animate-spin text-primary" />
-        <p className="text-lg font-semibold">正在为您编织学习路径...</p>
-        <p className="text-muted-foreground">我们的人工智能正在为您打造完美的课程。</p>
-      </div>
-    );
-  }
+export function LearningPathClient({ curriculum, topic, error }: LearningPathClientProps) {
 
   if (error) {
     return (
@@ -59,11 +27,20 @@ export function LearningPathClient({ curriculumStream, topic }: LearningPathClie
     );
   }
 
-  const curriculumWithStages = curriculum?.stages || [];
+  if (!curriculum) {
+    // This case should ideally be handled by Suspense, but as a fallback:
+    return (
+      <div className="flex flex-col items-center justify-center py-20 text-center">
+        <p className="text-lg font-semibold">正在加载...</p>
+      </div>
+    );
+  }
+
+
+  const curriculumWithStages = curriculum.stages || [];
   const totalModules = curriculumWithStages.reduce((acc, stage) => acc + stage.modules.length, 0);
 
-  // Since we removed assessments, all modules are "completed" by default to allow free browsing.
-  // If you re-introduce assessments, you'll need to manage this state properly.
+  // All modules are "unlocked" by default to allow free browsing.
   const [statuses] = useState<ModuleStatus[]>(() =>
     Array(totalModules).fill('unlocked')
   );
@@ -92,7 +69,7 @@ export function LearningPathClient({ curriculumStream, topic }: LearningPathClie
   let moduleCounter = 0;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 animate-in fade-in-50">
       {curriculumWithStages.map((stage, stageIndex) => (
         <div key={stageIndex} className="space-y-4">
           <h2 className="font-headline text-2xl font-bold tracking-tight border-b pb-2">{stage.title}</h2>
@@ -109,12 +86,6 @@ export function LearningPathClient({ curriculumStream, topic }: LearningPathClie
           })}
         </div>
       ))}
-      {pending && (
-         <div className="flex items-center justify-center py-10 text-center">
-           <LoaderCircle className="mr-2 h-5 w-5 animate-spin text-primary" />
-           <p className="text-muted-foreground">AI 仍在努力构建余下的部分...</p>
-         </div>
-       )}
     </div>
   );
 }
