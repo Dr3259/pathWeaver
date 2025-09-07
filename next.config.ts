@@ -24,6 +24,12 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  serverActions: {
+    bodySizeLimit: '2mb',
+  },
+  httpAgentOptions: {
+    keepAlive: true,
+  },
 };
 
 export default nextConfig;
