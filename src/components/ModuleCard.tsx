@@ -20,7 +20,7 @@ const statusConfig = {
   },
   unlocked: {
     icon: BookOpen,
-    label: '当前',
+    label: '已解锁',
   },
   completed: {
     icon: CheckCircle,
@@ -72,7 +72,7 @@ export function ModuleCard({ module, status, moduleIndex, onAssessmentPassed }: 
         <Badge
           variant={status === 'completed' ? 'default' : status === 'unlocked' ? 'outline' : 'secondary'}
           className={cn({
-            'border-accent text-accent': status === 'unlocked',
+            'border-primary text-primary': status === 'unlocked',
             'bg-green-600 text-primary-foreground hover:bg-green-700': status === 'completed',
           })}
         >
@@ -84,19 +84,6 @@ export function ModuleCard({ module, status, moduleIndex, onAssessmentPassed }: 
           <div className="prose prose-sm dark:prose-invert max-w-none mb-6 text-foreground/80">
             <p>{module.content}</p>
           </div>
-          {status === 'unlocked' && (
-            <AssessmentForm
-              module={module}
-              moduleIndex={moduleIndex}
-              onAssessmentPassed={onAssessmentPassed}
-            />
-          )}
-          {status === 'completed' && (
-            <div className="flex items-center gap-2 rounded-lg bg-green-50 p-4 text-sm text-green-700 dark:bg-green-950 dark:text-green-300">
-              <CheckCircle className="h-5 w-5" />
-              <span>恭喜！您已完成此模块。</span>
-            </div>
-          )}
         </CardContent>
       )}
     </Card>

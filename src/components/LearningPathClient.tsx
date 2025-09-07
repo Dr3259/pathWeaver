@@ -15,7 +15,7 @@ type LearningPathClientProps = {
 export function LearningPathClient({ initialCurriculumWithStages, topic }: LearningPathClientProps) {
     const totalModules = initialCurriculumWithStages.reduce((acc, stage) => acc + stage.modules.length, 0);
   const [statuses, setStatuses] = useState<ModuleStatus[]>(() =>
-    Array(totalModules).fill(null).map((_, index) => (index === 0 ? 'unlocked' : 'locked'))
+    Array(totalModules).fill('unlocked')
   );
 
   const handleAssessmentPassed = (moduleIndex: number) => {
