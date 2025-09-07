@@ -1,6 +1,4 @@
-import { Lock, BookOpen, CheckCircle, ChevronDown } from 'lucide-react';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { AssessmentForm } from './AssessmentForm';
+import { Lock, BookOpen, CheckCircle } from 'lucide-react';
 import type { Module, ModuleStatus } from '@/types';
 import { cn } from '@/lib/utils';
 import { Badge } from './ui/badge';
@@ -28,7 +26,7 @@ const statusConfig = {
   },
 } as const;
 
-export function ModuleCard({ module, status, moduleIndex, onAssessmentPassed }: ModuleCardProps) {
+export function ModuleCard({ module, status }: ModuleCardProps) {
   const config = statusConfig[status];
   const IconComponent = config.icon;
   const isDisabled = status === 'locked';
@@ -66,7 +64,6 @@ export function ModuleCard({ module, status, moduleIndex, onAssessmentPassed }: 
           </div>
           <div className="text-left">
             <CardTitle className={cn('font-headline text-lg', isDisabled && 'text-muted-foreground')}>{titleText}</CardTitle>
-            <p className="text-sm text-muted-foreground">模块 {moduleIndex + 1}</p>
           </div>
         </div>
         <Badge
@@ -81,8 +78,12 @@ export function ModuleCard({ module, status, moduleIndex, onAssessmentPassed }: 
       </CardHeader>
       {!isDisabled && (
         <CardContent className="p-6 pt-0">
-          <div className="prose prose-sm dark:prose-invert max-w-none mb-6 text-foreground/80">
-            <p>{module.content}</p>
+          <div className="prose prose-sm dark:prose-invert max-w-none text-foreground/80">
+            <ul>
+                {module.content.split('*').filter(item => item.trim()).map((item, index) => (
+                    <li key={index} className="mb-2">{item.trim()}</li>
+                ))}
+            </ul>
           </div>
         </CardContent>
       )}
