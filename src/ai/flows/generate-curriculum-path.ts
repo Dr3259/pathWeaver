@@ -17,9 +17,14 @@ const GenerateCurriculumPathInputSchema = z.object({
 });
 export type GenerateCurriculumPathInput = z.infer<typeof GenerateCurriculumPathInputSchema>;
 
+const ModuleSchema = z.object({
+  title: z.string().describe('模块的标题，以一个相关的 Emoji 图标开头。'),
+  description: z.string().describe('对该模块的详细、引人入胜的描述。'),
+});
+
 const GenerateCurriculumPathOutputSchema = z.object({
   modules: z
-    .array(z.string())
+    .array(ModuleSchema)
     .describe(
       'A list of sequentially arranged learning modules for the given topic.'
     ),
@@ -36,9 +41,15 @@ const prompt = ai.definePrompt({
   name: 'generateCurriculumPathPrompt',
   input: {schema: GenerateCurriculumPathInputSchema},
   output: {schema: GenerateCurriculumPathOutputSchema},
-  prompt: `你是一位专业的课程设计师。请为以下主题生成一个包含顺序排列的学习模块的课程路径：{{{topic}}}。课程路径应该是一个模块列表，通过依次学习这些模块可以深入理解该主题。请返回模块列表。确保每个模块都是必不可少的，并且建立在先前模块的基础上。请直接用中文模块名称数组进行回应。
+  prompt: `你是一位专业的课程设计师，擅长将复杂的主题分解为易于理解且引人入胜的学习模块。为以下主题生成一个课程路径：{{{topic}}}。
 
-模块:`, 
+你需要创建一个模块列表，每个模块都建立在先前模块的基础上，并能引导学习者逐步深入理解该主题。
+
+对于每个模块：
+1.  **想一个有趣且富有创意的标题**，并在标题前加上一个相关的 Emoji 图标。
+2.  **写一段引人入胜的描述**，激发学习者的好奇心，并概述他们将学到的内容。
+
+请确保模块划分细致，内容有趣。`,
 });
 
 const generateCurriculumPathFlow = ai.defineFlow(

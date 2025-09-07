@@ -14,12 +14,12 @@ async function PathGenerator({ topic }: { topic: string }) {
   const decodedTopic = decodeURIComponent(topic);
   const { modules } = await generateCurriculumPath({ topic: decodedTopic });
 
-  const curriculum = modules.map((moduleTitle) => ({
-    title: moduleTitle,
-    content: `本模块涵盖了 ${moduleTitle} 的基础知识。您将学习到关键概念、历史背景和实际应用。内容包括阅读材料、视频讲座和互动示例，以确保全面理解。在模块结束时，您将接受理解能力评估，然后才能进入下一个级别。`,
+  const curriculum = modules.map((module) => ({
+    title: module.title,
+    content: module.description,
     assessment: {
       type: 'problem-solving' as const,
-      question: `解释 ${moduleTitle} 的核心原则，并提供一个其在现实世界中的应用实例。`,
+      question: `解释 ${module.title.substring(module.title.indexOf(' ')+1)} 的核心原则，并提供一个其在现实世界中的应用实例。`,
     },
   }));
 

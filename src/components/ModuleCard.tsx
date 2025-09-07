@@ -29,8 +29,11 @@ const statusConfig = {
 
 export function ModuleCard({ module, status, moduleIndex, onAssessmentPassed }: ModuleCardProps) {
   const config = statusConfig[status];
-  const Icon = config.icon;
+  const IconComponent = config.icon;
   const isDisabled = status === 'locked';
+
+  const emoji = module.title.match(/^\p{Emoji}/u)?.[0];
+  const titleText = emoji ? module.title.substring(emoji.length).trim() : module.title;
 
   return (
     <Accordion
@@ -48,22 +51,26 @@ export function ModuleCard({ module, status, moduleIndex, onAssessmentPassed }: 
         >
           <div className="flex items-center gap-4">
             <div
-              className={cn('flex h-10 w-10 items-center justify-center rounded-full', {
+              className={cn('flex h-10 w-10 items-center justify-center rounded-full text-xl', {
                 'bg-muted': status === 'locked',
                 'bg-primary/10': status === 'unlocked',
                 'bg-green-100 dark:bg-green-900/50': status === 'completed',
               })}
             >
-              <Icon
-                className={cn('h-5 w-5', {
-                  'text-muted-foreground': status === 'locked',
-                  'text-primary': status === 'unlocked',
-                  'text-green-600 dark:text-green-400': status === 'completed',
-                })}
-              />
+              {emoji ? (
+                <span>{emoji}</span>
+              ) : (
+                <IconComponent
+                  className={cn('h-5 w-5', {
+                    'text-muted-foreground': status === 'locked',
+                    'text-primary': status === 'unlocked',
+                    'text-green-600 dark:text-green-400': status === 'completed',
+                  })}
+                />
+              )}
             </div>
             <div className="text-left">
-              <h3 className={cn('font-semibold', isDisabled && 'text-muted-foreground')}>{module.title}</h3>
+              <h3 className={cn('font-semibold', isDisabled && 'text-muted-foreground')}>{titleText}</h3>
               <p className="text-sm text-muted-foreground">模块 {moduleIndex + 1}</p>
             </div>
           </div>
