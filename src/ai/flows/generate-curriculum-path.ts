@@ -10,7 +10,6 @@
  */
 
 import {ai} from '@/ai/genkit';
-import {stream} from 'genkit';
 import {z} from 'genkit';
 
 const GenerateCurriculumPathInputSchema = z.object({
@@ -45,14 +44,15 @@ export type GenerateCurriculumPathOutput = z.infer<typeof GenerateCurriculumPath
 export async function generateCurriculumPath(
   input: GenerateCurriculumPathInput
 ) {
-  return generateCurriculumPathFlow(input);
+  const {stream} = await generateCurriculumPathFlow(input);
+  return stream;
 }
 
 const prompt = ai.definePrompt({
   name: 'generateCurriculumPathPrompt',
   input: {schema: GenerateCurriculumPathInputSchema},
   output: {schema: GenerateCurriculumPathOutputSchema, stream: true},
-  prompt: `你是一位顶级的课程设计师和特定主题的专家。你的任务是为给定的主题创建一个极其详细、引人入胜且循序渐进的学习路径。
+  prompt: `你是一位顶级的课程设计师和特定主题的专家。你的任务是为给定的主题创建一个极其详细、引人入生且循序渐进的学习路径。
 
 为以下主题生成一个课程路径：{{{topic}}}
 
@@ -81,15 +81,9 @@ const generateCurriculumPathFlow = ai.defineFlow(
   {
     name: 'generateCurriculumPathFlow',
     inputSchema: GenerateCurriculumPathInputSchema,
-    outputSchema: GenerateCurriculumPathOutputSchema.optional(),
+    outputSchema: z.any(), // Output is a stream
   },
   async (input) => {
-    return stream(async (s) => {
-      const {stream, response} = prompt(input);
-      for await (const chunk of stream) {
-        s.chunk(chunk.output);
-      }
-      return await response;
-    });
+    return prompt(input);
   },
 );

@@ -23,8 +23,10 @@ export function LearningPathClient({ curriculumStream, topic }: LearningPathClie
       try {
         let lastValue: GenerateCurriculumPathOutput | undefined = undefined;
         for await (const delta of readStreamableValue(curriculumStream)) {
-          lastValue = delta;
-          setCurriculum(lastValue as Generate-curriculum-path.ts | null);
+          if(delta?.output) {
+            lastValue = delta.output;
+            setCurriculum(lastValue as GenerateCurriculumPathOutput | null);
+          }
         }
       } catch (e: any) {
         setError(e);
