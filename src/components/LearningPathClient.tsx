@@ -1,9 +1,9 @@
 'use client';
 
-import { useState } from 'react';
-import { useStreamableValue } from 'ai/rsc';
+import { useState, useEffect } from 'react';
+import { readStreamableValue } from 'ai/rsc';
 import { ModuleCard } from './ModuleCard';
-import type { CurriculumWithStages, ModuleStatus } from '@/types';
+import type { GenerateCurriculumPathOutput, ModuleStatus } from '@/types';
 import { Button } from './ui/button';
 import { Sparkles, PartyPopper, LoaderCircle } from 'lucide-react';
 import { Card, CardContent } from './ui/card';
@@ -14,11 +14,28 @@ type LearningPathClientProps = {
 };
 
 export function LearningPathClient({ curriculumStream, topic }: LearningPathClientProps) {
-  const [data, error, pending] = useStreamableValue(curriculumStream);
+  const [curriculum, setCurriculum] = useState<GenerateCurriculumPathOutput | null>(null);
+  const [error, setError] = useState<Error | null>(null);
+  const [pending, setPending] = useState(true);
 
-  const curriculum = data as CurriculumWithStages | undefined;
-  
-  if (pending) {
+  useEffect(() => {
+    const processStream = async () => {
+      try {
+        let lastValue: GenerateCurriculumPathOutput | undefined = undefined;
+        for await (const delta of readStreamableValue(curriculumStream)) {
+          lastValue = delta;
+          setCurriculum(lastValue as Generate-curriculum-path.ts | null);
+        }
+      } catch (e: any) {
+        setError(e);
+      } finally {
+        setPending(false);
+      }
+    };
+    processStream();
+  }, [curriculumStream]);
+
+  if (pending && !curriculum) {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-center">
         <LoaderCircle className="mb-4 h-12 w-12 animate-spin text-primary" />
@@ -27,28 +44,31 @@ export function LearningPathClient({ curriculumStream, topic }: LearningPathClie
       </div>
     );
   }
-  
+
   if (error) {
     return (
-       <div className="flex flex-col items-center justify-center py-20 text-center">
-         <p className="text-lg font-semibold text-destructive">哎呀！出错了。</p>
-         <p className="text-muted-foreground">生成学习路径时遇到问题，请稍后重试。</p>
-         <pre className="mt-4 text-xs text-left bg-muted p-4 rounded-md w-full max-w-2xl overflow-x-auto">
+      <div className="flex flex-col items-center justify-center py-20 text-center">
+        <p className="text-lg font-semibold text-destructive">哎呀！出错了。</p>
+        <p className="text-muted-foreground">生成学习路径时遇到问题，请稍后重试。</p>
+        <pre className="mt-4 text-xs text-left bg-muted p-4 rounded-md w-full max-w-2xl overflow-x-auto">
           {error.message}
-         </pre>
-       </div>
-     );
+        </pre>
+      </div>
+    );
   }
 
-  const initialCurriculumWithStages = curriculum?.stages || [];
-  const totalModules = initialCurriculumWithStages.reduce((acc, stage) => acc + stage.modules.length, 0);
-  const [statuses, setStatuses] = useState<ModuleStatus[]>(() =>
+  const curriculumWithStages = curriculum?.stages || [];
+  const totalModules = curriculumWithStages.reduce((acc, stage) => acc + stage.modules.length, 0);
+
+  // Since we removed assessments, all modules are "completed" by default to allow free browsing.
+  // If you re-introduce assessments, you'll need to manage this state properly.
+  const [statuses] = useState<ModuleStatus[]>(() =>
     Array(totalModules).fill('unlocked')
   );
 
-  const isCompleted = statuses.every((s) => s === 'completed');
+  const isCompleted = statuses.every((s) => s === 'completed') && totalModules > 0;
 
-  if (isCompleted && totalModules > 0) {
+  if (isCompleted) {
     return (
       <Card className="animate-in fade-in-50 zoom-in-95 p-8 text-center md:p-16">
         <CardContent className="flex flex-col items-center">
@@ -71,7 +91,7 @@ export function LearningPathClient({ curriculumStream, topic }: LearningPathClie
 
   return (
     <div className="space-y-8">
-      {initialCurriculumWithStages.map((stage, stageIndex) => (
+      {curriculumWithStages.map((stage, stageIndex) => (
         <div key={stageIndex} className="space-y-4">
           <h2 className="font-headline text-2xl font-bold tracking-tight border-b pb-2">{stage.title}</h2>
           {stage.modules.map((module) => {
@@ -87,6 +107,12 @@ export function LearningPathClient({ curriculumStream, topic }: LearningPathClie
           })}
         </div>
       ))}
+      {pending && (
+         <div className="flex items-center justify-center py-10 text-center">
+           <LoaderCircle className="mr-2 h-5 w-5 animate-spin text-primary" />
+           <p className="text-muted-foreground">AI 仍在努力构建余下的部分...</p>
+         </div>
+       )}
     </div>
   );
 }

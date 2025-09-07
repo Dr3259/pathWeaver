@@ -10,7 +10,7 @@
  */
 
 import {ai} from '@/ai/genkit';
-import {stream} from 'genkit/stream';
+import {stream} from 'genkit';
 import {z} from 'genkit';
 
 const GenerateCurriculumPathInputSchema = z.object({
