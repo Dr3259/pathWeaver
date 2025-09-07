@@ -1,1 +1,5 @@
-// Flows will be imported for their side effects in this file.
+import { config } from 'dotenv';
+config();
+
+import '@/ai/flows/assess-module-comprehension.ts';
+import '@/ai/flows/generate-curriculum-path.ts';
