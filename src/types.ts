@@ -10,3 +10,10 @@ export type Module = {
 };
 
 export type Curriculum = Module[];
+
+export type Stage = {
+    title: string;
+    modules: Module[];
+}
+
+export type CurriculumWithStages = Stage[];

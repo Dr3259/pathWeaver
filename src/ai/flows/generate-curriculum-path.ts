@@ -22,11 +22,16 @@ const ModuleSchema = z.object({
   description: z.string().describe('对该模块的详细描述，格式为一系列的项目符号点。'),
 });
 
+const StageSchema = z.object({
+  title: z.string().describe('The title of the learning stage.'),
+  modules: z.array(ModuleSchema).describe('A list of modules within this stage.'),
+});
+
 const GenerateCurriculumPathOutputSchema = z.object({
-  modules: z
-    .array(ModuleSchema)
+  stages: z
+    .array(StageSchema)
     .describe(
-      'A list of sequentially arranged learning modules for the given topic.'
+      'A list of sequentially arranged learning stages for the given topic.'
     ),
 });
 export type GenerateCurriculumPathOutput = z.infer<typeof GenerateCurriculumPathOutputSchema>;

@@ -12,18 +12,33 @@ type PathPageProps = {
 
 async function PathGenerator({ topic }: { topic: string }) {
   const decodedTopic = decodeURIComponent(topic);
-  const { modules } = await generateCurriculumPath({ topic: decodedTopic });
+  const { stages } = await generateCurriculumPath({ topic: decodedTopic });
 
-  const curriculum = modules.map((module) => ({
-    title: module.title,
-    content: module.description,
-    assessment: {
-      type: 'problem-solving' as const,
-      question: `解释 ${module.title.substring(module.title.indexOf(' ')+1)} 的核心原则，并提供一个其在现实世界中的应用实例。`,
-    },
+  const curriculum = stages.flatMap((stage) =>
+    stage.modules.map((module) => ({
+      title: module.title,
+      content: module.description,
+      assessment: {
+        type: 'problem-solving' as const,
+        question: `解释 ${module.title.substring(module.title.indexOf(' ') + 1)} 的核心原则，并提供一个其在现实世界中的应用实例。`,
+      },
+    }))
+  );
+
+  const curriculumWithStages = stages.map(stage => ({
+    ...stage,
+    modules: stage.modules.map((module) => ({
+      title: module.title,
+      content: module.description,
+      assessment: {
+        type: 'problem-solving' as const,
+        question: `解释 ${module.title.substring(module.title.indexOf(' ')+1)} 的核心原则，并提供一个其在现实世界中的应用实例。`,
+      },
+    }))
   }));
 
-  return <LearningPathClient initialCurriculum={curriculum} topic={decodedTopic} />;
+
+  return <LearningPathClient initialCurriculumWithStages={curriculumWithStages} topic={decodedTopic} />;
 }
 
 export default function PathPage({ params }: PathPageProps) {

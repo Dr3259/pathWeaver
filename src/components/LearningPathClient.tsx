@@ -2,19 +2,20 @@
 
 import { useState } from 'react';
 import { ModuleCard } from './ModuleCard';
-import type { Curriculum, ModuleStatus } from '@/types';
+import type { CurriculumWithStages, ModuleStatus } from '@/types';
 import { Button } from './ui/button';
 import { Sparkles, PartyPopper } from 'lucide-react';
 import { Card, CardContent } from './ui/card';
 
 type LearningPathClientProps = {
-  initialCurriculum: Curriculum;
+  initialCurriculumWithStages: CurriculumWithStages;
   topic: string;
 };
 
-export function LearningPathClient({ initialCurriculum, topic }: LearningPathClientProps) {
+export function LearningPathClient({ initialCurriculumWithStages, topic }: LearningPathClientProps) {
+    const totalModules = initialCurriculumWithStages.reduce((acc, stage) => acc + stage.modules.length, 0);
   const [statuses, setStatuses] = useState<ModuleStatus[]>(() =>
-    initialCurriculum.map((_, index) => (index === 0 ? 'unlocked' : 'locked'))
+    Array(totalModules).fill(null).map((_, index) => (index === 0 ? 'unlocked' : 'locked'))
   );
 
   const handleAssessmentPassed = (moduleIndex: number) => {
@@ -49,16 +50,27 @@ export function LearningPathClient({ initialCurriculum, topic }: LearningPathCli
     );
   }
 
+  let moduleCounter = 0;
+
   return (
-    <div className="space-y-4">
-      {initialCurriculum.map((module, index) => (
-        <ModuleCard
-          key={index}
-          module={module}
-          status={statuses[index]}
-          moduleIndex={index}
-          onAssessmentPassed={handleAssessmentPassed}
-        />
+    <div className="space-y-8">
+      {initialCurriculumWithStages.map((stage, stageIndex) => (
+        <div key={stageIndex} className="space-y-4">
+          <h2 className="font-headline text-2xl font-bold tracking-tight border-b pb-2">{stage.title}</h2>
+          {stage.modules.map((module) => {
+            const moduleIndex = moduleCounter;
+            moduleCounter++;
+            return (
+              <ModuleCard
+                key={moduleIndex}
+                module={module}
+                status={statuses[moduleIndex]}
+                moduleIndex={moduleIndex}
+                onAssessmentPassed={handleAssessmentPassed}
+              />
+            );
+          })}
+        </div>
       ))}
     </div>
   );
