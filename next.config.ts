@@ -26,6 +26,8 @@ const nextConfig: NextConfig = {
   },
   serverActions: {
     bodySizeLimit: '2mb',
+    // Extend server action timeout to 5 minutes for complex curriculum generation.
+    executionTimeout: 300,
   },
   httpAgentOptions: {
     keepAlive: true,
