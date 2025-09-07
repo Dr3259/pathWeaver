@@ -3,6 +3,7 @@ import { LearningPathClient } from '@/components/LearningPathClient';
 import { Header } from '@/components/Header';
 import { Suspense } from 'react';
 import { LoaderCircle } from 'lucide-react';
+import { consumeStream } from 'ai/rsc';
 
 type PathPageProps = {
   params: {
@@ -12,18 +13,10 @@ type PathPageProps = {
 
 async function PathGenerator({ topic }: { topic: string }) {
   const decodedTopic = decodeURIComponent(topic);
-  const { stages } = await generateCurriculumPath({ topic: decodedTopic });
+  const stream = await generateCurriculumPath({ topic: decodedTopic });
+  const curriculumStream = consumeStream(stream);
 
-  const curriculumWithStages = stages.map(stage => ({
-    ...stage,
-    modules: stage.modules.map((module) => ({
-      title: module.title,
-      knowledgePoints: module.knowledgePoints,
-    }))
-  }));
-
-
-  return <LearningPathClient initialCurriculumWithStages={curriculumWithStages} topic={decodedTopic} />;
+  return <LearningPathClient curriculumStream={curriculumStream} topic={decodedTopic} />;
 }
 
 export default function PathPage({ params }: PathPageProps) {

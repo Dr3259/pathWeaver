@@ -8,8 +8,6 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from './
 type ModuleCardProps = {
   module: Module;
   status: ModuleStatus;
-  moduleIndex: number;
-  onAssessmentPassed: (moduleIndex: number) => void;
 };
 
 const statusConfig = {

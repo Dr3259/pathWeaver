@@ -1,37 +1,54 @@
 'use client';
 
 import { useState } from 'react';
+import { useStreamableValue } from 'ai/rsc';
 import { ModuleCard } from './ModuleCard';
 import type { CurriculumWithStages, ModuleStatus } from '@/types';
 import { Button } from './ui/button';
-import { Sparkles, PartyPopper } from 'lucide-react';
+import { Sparkles, PartyPopper, LoaderCircle } from 'lucide-react';
 import { Card, CardContent } from './ui/card';
 
 type LearningPathClientProps = {
-  initialCurriculumWithStages: CurriculumWithStages;
+  curriculumStream: any;
   topic: string;
 };
 
-export function LearningPathClient({ initialCurriculumWithStages, topic }: LearningPathClientProps) {
-    const totalModules = initialCurriculumWithStages.reduce((acc, stage) => acc + stage.modules.length, 0);
+export function LearningPathClient({ curriculumStream, topic }: LearningPathClientProps) {
+  const [data, error, pending] = useStreamableValue(curriculumStream);
+
+  const curriculum = data as CurriculumWithStages | undefined;
+  
+  if (pending) {
+    return (
+      <div className="flex flex-col items-center justify-center py-20 text-center">
+        <LoaderCircle className="mb-4 h-12 w-12 animate-spin text-primary" />
+        <p className="text-lg font-semibold">正在为您编织学习路径...</p>
+        <p className="text-muted-foreground">我们的人工智能正在为您打造完美的课程。</p>
+      </div>
+    );
+  }
+  
+  if (error) {
+    return (
+       <div className="flex flex-col items-center justify-center py-20 text-center">
+         <p className="text-lg font-semibold text-destructive">哎呀！出错了。</p>
+         <p className="text-muted-foreground">生成学习路径时遇到问题，请稍后重试。</p>
+         <pre className="mt-4 text-xs text-left bg-muted p-4 rounded-md w-full max-w-2xl overflow-x-auto">
+          {error.message}
+         </pre>
+       </div>
+     );
+  }
+
+  const initialCurriculumWithStages = curriculum?.stages || [];
+  const totalModules = initialCurriculumWithStages.reduce((acc, stage) => acc + stage.modules.length, 0);
   const [statuses, setStatuses] = useState<ModuleStatus[]>(() =>
     Array(totalModules).fill('unlocked')
   );
 
-  const handleAssessmentPassed = (moduleIndex: number) => {
-    setStatuses((prevStatuses) => {
-      const newStatuses = [...prevStatuses];
-      newStatuses[moduleIndex] = 'completed';
-      if (moduleIndex + 1 < newStatuses.length) {
-        newStatuses[moduleIndex + 1] = 'unlocked';
-      }
-      return newStatuses;
-    });
-  };
-
   const isCompleted = statuses.every((s) => s === 'completed');
 
-  if (isCompleted) {
+  if (isCompleted && totalModules > 0) {
     return (
       <Card className="animate-in fade-in-50 zoom-in-95 p-8 text-center md:p-16">
         <CardContent className="flex flex-col items-center">
@@ -65,8 +82,6 @@ export function LearningPathClient({ initialCurriculumWithStages, topic }: Learn
                 key={moduleIndex}
                 module={module}
                 status={statuses[moduleIndex]}
-                moduleIndex={moduleIndex}
-                onAssessmentPassed={handleAssessmentPassed}
               />
             );
           })}
